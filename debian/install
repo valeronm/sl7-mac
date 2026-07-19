@@ -1,0 +1,5 @@
+sl7-mac usr/bin
+mgmt-set-addr.py usr/lib/sl7-mac
+sl7-wifi-mac.service usr/lib/systemd/system
+sl7-bt-mac.service usr/lib/systemd/system
+99-sl7-bt-mac.rules usr/lib/udev/rules.d

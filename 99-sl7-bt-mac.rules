@@ -1,0 +1,2 @@
+# Surface Laptop 7: set the factory BT address before bluetoothd sees hci0.
+ACTION=="add", SUBSYSTEM=="bluetooth", KERNEL=="hci0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="sl7-bt-mac.service"

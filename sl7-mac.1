@@ -1,0 +1,51 @@
+.TH SL7-MAC 1 "July 2026" "sl7-mac" "System Administration"
+.SH NAME
+sl7-mac \- derive and apply the Surface Laptop 7 factory MAC family from UEFI
+.SH SYNOPSIS
+.B sl7-mac
+.BR wifi | bt | eth | all | write-link | apply-bt
+.SH DESCRIPTION
+The WCN7850 radio in Snapdragon-based Surface laptops ships with no
+burned-in addresses; provisioning them is the operating system's job.
+Surface firmware assigns each machine one factory address family
+(Wi-Fi = base, Bluetooth = base+1, Ethernet pass-through = base+2) and
+exposes base+2 in the UEFI variable
+.IR MacAddressEmulationAddress .
+.B sl7-mac
+reads that variable via efivarfs, derives the family, and applies it at
+boot through the two bundled systemd units.
+.SH COMMANDS
+.TP
+.BR wifi ", " bt ", " eth
+Print the derived address for that radio.
+.TP
+.B all
+Print all three addresses, labeled.
+.TP
+.B write-link
+Stage a runtime systemd .link file
+.RI ( /run/systemd/network/05-sl7-wifi-mac.link )
+carrying the Wi-Fi address. Run before udev coldplug by
+.IR sl7-wifi-mac.service ;
+useful manually to re-stage after editing the override file.
+.TP
+.B apply-bt
+Set the Bluetooth controller's public address via the BlueZ management
+socket (requires root). No-ops if the address is already correct. Run by
+.I sl7-bt-mac.service
+when hci0 appears; useful manually for recovery.
+.SH FILES
+.TP
+.I /etc/default/sl7-mac
+Escape hatch when the UEFI variable is absent: set
+.B ETH_MAC=aa:bb:cc:dd:ee:ff
+to the family base+2 address.
+.TP
+.I /sys/firmware/efi/efivars/MacAddressEmulationAddress\-b7f95555\-4ea5\-4786\-b088\-78ba350a1b56
+The UEFI variable: 4 attribute bytes followed by the 6-byte base+2 address.
+.SH ENVIRONMENT
+.BR SL7_MAC_EFIVAR ", " SL7_MAC_OVERRIDE ", " SL7_MAC_LINK ", " SL7_MAC_HELPER
+override the respective paths. Testing only.
+.SH SEE ALSO
+.BR systemd.link (5),
+.BR udev (7)

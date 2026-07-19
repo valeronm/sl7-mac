@@ -1,0 +1,22 @@
+[Unit]
+Description=Stage factory Wi-Fi MAC (from UEFI) as a runtime systemd .link
+Documentation=man:systemd.link(5)
+# Must exist before udev processes the wlan device, hence before coldplug.
+DefaultDependencies=no
+Before=systemd-udev-trigger.service sysinit.target
+ConditionPathExists=|/sys/firmware/efi/efivars/MacAddressEmulationAddress-b7f95555-4ea5-4786-b088-78ba350a1b56
+ConditionPathExists=|/etc/default/sl7-mac
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sl7-mac write-link
+# Writes only the runtime .link file. No PrivateTmp here: it implies
+# ordering that can cycle with Before=sysinit.target this early in boot.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/systemd
+
+[Install]
+WantedBy=sysinit.target

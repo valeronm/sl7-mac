@@ -1,0 +1,24 @@
+Source: sl7-mac
+Section: admin
+Priority: optional
+Maintainer: valeronm <valeriy@hey.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: sl7-mac
+Architecture: all
+Depends: ${misc:Depends}, python3
+Description: Factory MAC provisioning for Surface Laptop 7 (Snapdragon X)
+ The WCN7850 radio in Snapdragon-based Surface laptops ships with no
+ burned-in addresses: ath12k invents a random Wi-Fi MAC each boot and the
+ Bluetooth controller comes up unconfigured. Surface firmware provisions one
+ factory address family (Wi-Fi = base, Bluetooth = base+1, Ethernet
+ pass-through = base+2) and exposes base+2 in the UEFI variable
+ MacAddressEmulationAddress.
+ .
+ This package derives the family from that variable at boot and applies it:
+ a runtime systemd .link file pins the Wi-Fi MAC before udev processes the
+ device, and a Bluetooth management-socket helper sets the controller's
+ public address before bluetoothd starts. No per-machine configuration is
+ required.

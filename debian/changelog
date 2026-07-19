@@ -1,0 +1,6 @@
+sl7-mac (1.0) unstable; urgency=medium
+
+  * Initial release: UEFI-derived factory MAC provisioning for Wi-Fi and
+    Bluetooth on the Surface Laptop 7 (Snapdragon X Elite).
+
+ -- valeronm <valeriy@hey.com>  Sun, 19 Jul 2026 00:58:00 +0100

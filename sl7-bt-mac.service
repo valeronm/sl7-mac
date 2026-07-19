@@ -1,0 +1,23 @@
+[Unit]
+Description=Set factory Bluetooth address (from UEFI) on hci0
+Documentation=man:sl7-mac(1)
+# Pulled in by udev when hci0 appears (99-sl7-bt-mac.rules); must win the
+# race against bluetoothd, which would otherwise adopt/ignore the blank
+# controller before the address is set. Note Before= only orders jobs in
+# the same transaction: it covers the boot race, but if bluetooth.service
+# is already running (manual udev re-trigger, late module load) it is a
+# no-op — the helper still sets the address, bluetoothd just sees it late.
+Before=bluetooth.service
+ConditionPathExists=|/sys/firmware/efi/efivars/MacAddressEmulationAddress-b7f95555-4ea5-4786-b088-78ba350a1b56
+ConditionPathExists=|/etc/default/sl7-mac
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sl7-mac apply-bt
+# Needs only the mgmt socket (CAP_NET_RAW to open, CAP_NET_ADMIN to bind
+# the control channel) and read access to efivarfs.
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
