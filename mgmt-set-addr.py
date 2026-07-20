@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Set a Bluetooth controller's public address via the BlueZ management socket.
 
 Unlike btmgmt this needs no TTY, so it is safe to run from a systemd unit.

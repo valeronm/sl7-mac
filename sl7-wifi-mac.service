@@ -11,8 +11,10 @@ ConditionPathExists=|/etc/default/sl7-mac
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/sl7-mac write-link
-# Writes only the runtime .link file. No PrivateTmp here: it implies
-# ordering that can cycle with Before=sysinit.target this early in boot.
+# Writes only the runtime .link file (root-owned: no capabilities needed).
+# No PrivateTmp here: it implies ordering that can cycle with
+# Before=sysinit.target this early in boot.
+CapabilityBoundingSet=
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

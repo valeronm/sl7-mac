@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # sl7-mac — derive the Surface Laptop 7 factory MAC family from UEFI.
 #
 # Surface firmware provisions one factory base address (Microsoft OUI):
@@ -103,9 +103,26 @@ EOF
 }
 
 apply_bt() {
+    # euid gate skipped under the test override: a stub helper needs no root
+    if [[ -z ${SL7_MAC_HELPER:-} && $EUID -ne 0 ]]; then
+        die "apply-bt needs root: opens the BT mgmt control socket"
+    fi
     derive
     echo "sl7-mac: target BT public address $BT (family: wifi=$WIFI eth=$ETH)"
     exec python3 "$MGMT_HELPER" 0 "$BT"
+}
+
+usage() {
+    cat <<'EOF'
+usage: sl7-mac <command>
+
+  wifi | bt | eth   print the derived address
+  all               print all three, labeled
+  write-link        stage a runtime systemd .link with the Wi-Fi MAC
+  apply-bt          set the BT controller public address (root)
+
+See sl7-mac(1) for the ETH_MAC override and details.
+EOF
 }
 
 case ${1:-} in
@@ -115,5 +132,6 @@ case ${1:-} in
     all)        derive; printf 'wifi %s\nbt   %s\neth  %s\n' "$WIFI" "$BT" "$ETH" ;;
     write-link) write_link ;;
     apply-bt)   apply_bt ;;
-    *)          die "usage: sl7-mac {wifi|bt|eth|all|write-link|apply-bt}" ;;
+    -h|--help|help) usage ;;
+    *)          usage >&2; exit 1 ;;
 esac

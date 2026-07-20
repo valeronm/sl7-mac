@@ -1,8 +1,9 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: sl7-mac
+Source: https://github.com/valeronm/sl7-mac
 
 Files: *
-Copyright: 2026 valeronm
+Copyright: 2026 valeronm <valeriy@hey.com>
 License: MIT
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),

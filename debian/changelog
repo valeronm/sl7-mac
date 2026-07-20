@@ -1,3 +1,19 @@
+sl7-mac (1.0.1) unstable; urgency=medium
+
+  * CI: two-job least-privilege workflow shared with sl7-sensors —
+    SHA-pinned actions, build deps via apt-get build-dep, tag/changelog
+    gate, lintian at --fail-on error,warning, create-or-update release.
+  * Units: empty CapabilityBoundingSet on sl7-wifi-mac (writes one
+    root-owned /run file); RestrictAddressFamilies on sl7-bt-mac.
+  * sl7-mac: --help/-h/help print usage and exit 0; apply-bt run
+    unprivileged dies with a clear root-needed message instead of a
+    Python traceback.
+  * Packaging: Homepage in control, Source and maintainer email in
+    copyright, man-page section string aligned, absolute shebangs,
+    Releases pointer in README.
+
+ -- valeronm <valeriy@hey.com>  Mon, 20 Jul 2026 22:55:00 +0100
+
 sl7-mac (1.0) unstable; urgency=medium
 
   * Initial release: UEFI-derived factory MAC provisioning for Wi-Fi and

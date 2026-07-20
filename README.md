@@ -51,6 +51,9 @@ same UEFI variable).
 
 ## Install
 
+Grab the deb from the [Releases page](https://github.com/valeronm/sl7-mac/releases)
+(CI builds and attaches it on every tag), or build it yourself:
+
 ```sh
 sudo apt install build-essential debhelper   # build deps
 dpkg-buildpackage -us -uc -b

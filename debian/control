@@ -3,6 +3,7 @@ Section: admin
 Priority: optional
 Maintainer: valeronm <valeriy@hey.com>
 Build-Depends: debhelper-compat (= 13)
+Homepage: https://github.com/valeronm/sl7-mac
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 

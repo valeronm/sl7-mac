@@ -6,3 +6,5 @@ debian/*.substvars
 debian/*.debhelper
 __pycache__/
 CLAUDE.md
+*.pyc
+debian/*.debhelper.log
