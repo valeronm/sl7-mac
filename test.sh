@@ -50,9 +50,9 @@ printf 'ETH_MAC=not-a-mac\n' > "$tmp/override-bad"
 
 none=/nonexistent
 
-check 'derives family' 0 'wifi 28:cd:c4:12:34:54' all \
+check 'derives family' 0 'wifi: 28:cd:c4:12:34:54' all \
     SL7_MAC_EFIVAR="$tmp/good" SL7_MAC_OVERRIDE=$none
-check 'borrow across octets' 0 'wifi 28:cd:c4:00:ff:fe' all \
+check 'borrow across octets' 0 'wifi: 28:cd:c4:00:ff:fe' all \
     SL7_MAC_EFIVAR="$tmp/borrow" SL7_MAC_OVERRIDE=$none
 check 'NIC part too small' 1 'too small' all \
     SL7_MAC_EFIVAR="$tmp/lownic" SL7_MAC_OVERRIDE=$none
@@ -68,7 +68,7 @@ check 'oversized variable' 1 'unexpected efivar size' all \
     SL7_MAC_EFIVAR="$tmp/long" SL7_MAC_OVERRIDE=$none
 check 'no efivar, no override' 1 'UEFI variable missing' all \
     SL7_MAC_EFIVAR=$none SL7_MAC_OVERRIDE=$none
-check 'ETH_MAC override' 0 'wifi 28:cd:c4:12:34:54' all \
+check 'ETH_MAC override' 0 'wifi: 28:cd:c4:12:34:54' all \
     SL7_MAC_EFIVAR=$none SL7_MAC_OVERRIDE="$tmp/override"
 check 'malformed ETH_MAC' 1 'malformed MAC' all \
     SL7_MAC_EFIVAR=$none SL7_MAC_OVERRIDE="$tmp/override-bad"
@@ -80,6 +80,21 @@ grep -q '^MACAddress=28:cd:c4:12:34:54$' "$link" 2>/dev/null \
     && grep -q '^Driver=ath12k\*$' "$link" && [[ ! -e $link.tmp ]]
 report 'staged .link carries wifi MAC, no .tmp left' $? \
     "$(cat "$link" 2>/dev/null || echo '(link file missing)')"
+
+printf '28:cd:c4:12:34:54\n' > "$tmp/wlan-addr"
+check 'status: live wifi matches -> applied' 0 '28:cd:c4:12:34:54  applied' status \
+    SL7_MAC_EFIVAR="$tmp/good" SL7_MAC_OVERRIDE=$none \
+    SL7_MAC_LINK="$link" SL7_MAC_WLAN="$tmp/wlan-addr"
+check 'status: staged link reported' 0 "staged (28:cd:c4:12:34:54)" status \
+    SL7_MAC_EFIVAR="$tmp/good" SL7_MAC_OVERRIDE=$none \
+    SL7_MAC_LINK="$link" SL7_MAC_WLAN="$tmp/wlan-addr"
+printf 'aa:bb:cc:dd:ee:ff\n' > "$tmp/wlan-addr"
+check 'status: live wifi differs -> MISMATCH' 0 'MISMATCH: live is aa:bb:cc:dd:ee:ff' status \
+    SL7_MAC_EFIVAR="$tmp/good" SL7_MAC_OVERRIDE=$none \
+    SL7_MAC_LINK="$link" SL7_MAC_WLAN="$tmp/wlan-addr"
+check 'status: no live reading degrades' 0 '(no live reading)' status \
+    SL7_MAC_EFIVAR="$tmp/good" SL7_MAC_OVERRIDE=$none \
+    SL7_MAC_LINK=$none SL7_MAC_WLAN=$none
 
 echo
 echo "$pass passed, $fail failed"

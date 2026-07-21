@@ -25,6 +25,7 @@ EFIVAR=${SL7_MAC_EFIVAR:-/sys/firmware/efi/efivars/MacAddressEmulationAddress-b7
 OVERRIDE=${SL7_MAC_OVERRIDE:-/etc/default/sl7-mac}
 LINK_FILE=${SL7_MAC_LINK:-/run/systemd/network/05-sl7-wifi-mac.link}
 MGMT_HELPER=${SL7_MAC_HELPER:-/usr/lib/sl7-mac/mgmt-set-addr.py}
+WLAN_ADDR=${SL7_MAC_WLAN:-/sys/class/net/wlan0/address}
 
 die() { echo "sl7-mac: error: $*" >&2; exit 1; }
 
@@ -112,6 +113,66 @@ apply_bt() {
     exec python3 "$MGMT_HELPER" 0 "$BT"
 }
 
+# status_row <label> <derived> <live>: derived address + live verdict
+status_row() {
+    local state
+    if [[ -z $3 ]]; then
+        state="(no live reading)"
+    elif [[ $3 == "$2" ]]; then
+        state="applied"
+    else
+        state="MISMATCH: live is $3"
+    fi
+    printf '%-14s %s  %s\n' "$1:" "$2" "$state"
+}
+
+# unit_state <unit>: oneshot-aware — plain ActiveState reads "inactive"
+# for a oneshot that ran fine at boot, which looks broken.
+unit_state() {
+    local st res ts
+    st=$(systemctl show "$1.service" -p ActiveState --value 2>/dev/null || true)
+    case $st in
+        inactive)
+            ts=$(systemctl show "$1.service" -p ExecMainExitTimestamp \
+                     --value 2>/dev/null || true)
+            res=$(systemctl show "$1.service" -p Result --value 2>/dev/null \
+                     || true)
+            if [[ $res == success && -n $ts ]]; then
+                echo "ran ok ($ts)"
+            elif [[ -n $res && $res != success ]]; then
+                echo "FAILED: $res (journalctl -u $1)"
+            else
+                echo "not run this boot"
+            fi ;;
+        failed)
+            echo "FAILED (journalctl -u $1)" ;;
+        *)
+            echo "${st:-unknown}" ;;
+    esac
+}
+
+status() {
+    local unit
+    for unit in sl7-wifi-mac sl7-bt-mac; do
+        printf '%-14s %s\n' "$unit:" "$(unit_state "$unit")"
+    done
+    if [[ -f $LINK_FILE ]]; then
+        printf '%-14s staged (%s)\n' "link file:" \
+            "$(sed -n 's/^MACAddress=//p' "$LINK_FILE")"
+    else
+        printf '%-14s not staged\n' "link file:"
+    fi
+    derive
+    local wifi_live bt_live
+    wifi_live=$(cat "$WLAN_ADDR" 2>/dev/null || true)
+    bt_live=$(bluetoothctl show 2>/dev/null \
+        | awk '/^Controller /{print tolower($2); exit}' || true)
+    status_row wifi "$WIFI" "$wifi_live"
+    status_row bt "$BT" "$bt_live"
+    printf '%-14s %s  (dock ethernet; nothing applies it on Linux)\n' \
+        "eth:" "$ETH"
+}
+
 usage() {
     cat <<'EOF'
 usage: sl7-mac <command>
@@ -120,6 +181,7 @@ usage: sl7-mac <command>
   all               print all three, labeled
   write-link        stage a runtime systemd .link with the Wi-Fi MAC
   apply-bt          set the BT controller public address (root)
+  status            units, staged .link, and derived vs live addresses
 
 See sl7-mac(1) for the ETH_MAC override and details.
 EOF
@@ -129,9 +191,11 @@ case ${1:-} in
     wifi)       derive; echo "$WIFI" ;;
     bt)         derive; echo "$BT" ;;
     eth)        derive; echo "$ETH" ;;
-    all)        derive; printf 'wifi %s\nbt   %s\neth  %s\n' "$WIFI" "$BT" "$ETH" ;;
+    all)        derive; printf 'wifi: %s\nbt:   %s\neth:  %s\n' "$WIFI" "$BT" "$ETH" ;;
     write-link) write_link ;;
     apply-bt)   apply_bt ;;
+    status)     status ;;
     -h|--help|help) usage ;;
-    *)          usage >&2; exit 1 ;;
+    "")         usage >&2; exit 1 ;;
+    *)          echo "sl7-mac: unknown command: $1" >&2; usage >&2; exit 1 ;;
 esac

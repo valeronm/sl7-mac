@@ -1,3 +1,17 @@
+sl7-mac (1.0.2) unstable; urgency=medium
+
+  * New status command: unit states (oneshot-aware — "ran ok
+    (<timestamp>)" instead of the alarming-but-correct "inactive"),
+    staged .link presence, and derived vs live wifi/bt addresses with
+    applied/MISMATCH verdicts; eth shown as dock ethernet (nothing
+    applies it on Linux). SL7_MAC_WLAN test override, four new test
+    cases (17 total).
+  * Unknown commands print a "sl7-mac: unknown command: X" diagnostic
+    before the usage.
+  * all: labels carry colons, greppable the same as status rows.
+
+ -- valeronm <valeriy@hey.com>  Mon, 20 Jul 2026 23:45:00 +0100
+
 sl7-mac (1.0.1) unstable; urgency=medium
 
   * CI: two-job least-privilege workflow shared with sl7-sensors —
